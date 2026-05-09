@@ -1,0 +1,1181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Analysis System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+        }
+        .feature-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .status-success { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+        .status-error { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-traffic-light me-2"></i>
+                Traffic Analysis System
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">AI-Powered Traffic Analysis</h1>
+            <p class="lead mb-4">Advanced traffic prediction, congestion analysis, and air quality assessment</p>
+            <button class="btn btn-light btn-lg" onclick="loadDashboard()">
+                <i class="fas fa-chart-line me-2"></i>
+                Launch Dashboard
+            </button>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <div class="container mt-5" id="dashboard" style="display: none;">
+        <!-- Status Overview -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle me-2"></i>System Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-indicator status-warning" id="data-status"></span>
+                                    <span>Data Processing</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-indicator status-warning" id="model-status"></span>
+                                    <span>Model Training</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-indicator status-success" id="api-status"></span>
+                                    <span>API Status</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-indicator status-success" id="route-status"></span>
+                                    <span>Route Optimization</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cogs me-2"></i>Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <button class="btn btn-primary w-100 mb-2" onclick="processData()">
+                                    <i class="fas fa-file-csv me-2"></i>Process Data
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-success w-100 mb-2" onclick="trainModels()">
+                                    <i class="fas fa-brain me-2"></i>Train Models
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-info w-100 mb-2" onclick="showPredictionForm()">
+                                    <i class="fas fa-chart-line me-2"></i>Predict Traffic
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-warning w-100 mb-2" onclick="showRouteForm()">
+                                    <i class="fas fa-route me-2"></i>Optimize Routes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Form -->
+        <div class="row mb-4" id="prediction-form" style="display: none;">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-line me-2"></i>Traffic Prediction</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="traffic-prediction-form">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Origin Junction</label>
+                                    <select class="form-select" id="origin-junction" required>
+                                        <option value="">Select origin</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Destination Junction</label>
+                                    <select class="form-select" id="destination-junction" required>
+                                        <option value="">Select destination</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Lane Type</label>
+                                    <select class="form-select" id="lane-type">
+                                        <option value="">All Lanes</option>
+                                        <option value="(ML)">(ML)</option>
+                                        <option value="(SL) RHS">(SL) RHS</option>
+                                        <option value="(SL) LHS">(SL) LHS</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Date</label>
+                                    <input type="date" class="form-control" id="prediction-date" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">From Time</label>
+                                    <input type="time" class="form-control" id="from-time" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">To Time</label>
+                                    <input type="time" class="form-control" id="to-time" required>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Predict Traffic
+                                </button>
+                                <button type="button" class="btn btn-outline-success ms-2" onclick="predictTrafficWithAQI()">
+                                    <i class="fas fa-leaf me-2"></i>Predict Traffic + AQI
+                                </button>
+                                <button type="button" class="btn btn-outline-info ms-2" onclick="compareAllLanesInPrediction()">
+                                    <i class="fas fa-balance-scale me-2"></i>Compare All Lanes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Route Optimization Form -->
+        <div class="row mb-4" id="route-form" style="display: none;">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-route me-2"></i>Route Optimization</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="route-optimization-form">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Origin Junction</label>
+                                    <select class="form-select" id="route-origin" required>
+                                        <option value="">Select origin</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Destination Junction</label>
+                                    <select class="form-select" id="route-destination" required>
+                                        <option value="">Select destination</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Traffic Level</label>
+                                    <select class="form-select" id="traffic-level">
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="severe">Severe</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Preference</label>
+                                    <select class="form-select" id="route-preference">
+                                        <option value="cost" selected>Cost</option>
+                                        <option value="time">Time</option>
+                                        <option value="distance">Distance</option>
+                                        <option value="fuel">Fuel</option>
+                                        <option value="least_traffic">Least Traffic (Forecast)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Future Date (Forecast)</label>
+                                    <input type="date" class="form-control" id="forecast-date">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Future Time</label>
+                                    <input type="time" class="form-control" id="forecast-time">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-search me-2"></i>Find Optimal Route
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map and Route Controls -->
+        <div class="row mb-4" id="map-section" style="display: none;">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-map me-2"></i>Route Map</h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="selectRouteByType('fastest')">Fastest</button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="selectRouteByType('shortest')">Shortest</button>
+                            <button class="btn btn-outline-success btn-sm" onclick="selectRouteByType('eco_saver')">Eco Saver</button>
+                            <button class="btn btn-outline-warning btn-sm" onclick="selectRouteByType('cost')">Cost-Effective</button>
+                            <button class="btn btn-outline-dark btn-sm" onclick="selectRouteByType('alternate')">Alternate</button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="map" style="height: 420px;"></div>
+                        <div class="p-3">
+                            <div id="route-legend" class="small text-muted"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Directions and Metrics -->
+        <div class="row mb-4" id="directions-section" style="display: none;">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Directions & Key Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="metrics" class="mb-3"></div>
+                        <ol id="directions" class="mb-0"></ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Results Section -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar me-2"></i>Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="results-content" class="d-none"></div>
+                        <p id="results-hint" class="text-muted mb-0">Use the forms above to generate predictions or optimal routes. Results will appear on the map and directions panel.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Load dashboard
+        function loadDashboard() {
+            document.getElementById('dashboard').style.display = 'block';
+            loadJunctions();
+            checkSystemStatus();
+            initMap();
+            // Fix Leaflet grey area when container becomes visible
+            setTimeout(() => { if (map) map.invalidateSize(); }, 50);
+        }
+
+        // Load junctions
+        async function loadJunctions() {
+            try {
+                const response = await fetch('/api/junctions');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const junctions = Object.keys(data.junctions);
+                    const selects = ['origin-junction', 'destination-junction', 'route-origin', 'route-destination'];
+                    
+                    selects.forEach(selectId => {
+                        const select = document.getElementById(selectId);
+                        select.innerHTML = '<option value="">Select junction</option>';
+                        junctions.forEach(junction => {
+                            const option = document.createElement('option');
+                            option.value = junction;
+                            option.textContent = data.junctions[junction].name;
+                            select.appendChild(option);
+                        });
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading junctions:', error);
+            }
+        }
+
+        // Check system status
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/analysis-summary');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const summary = data.summary;
+                    
+                    // Update status indicators
+                    document.getElementById('data-status').className = 
+                        `status-indicator ${summary.datasets_processed > 0 ? 'status-success' : 'status-warning'}`;
+                    
+                    document.getElementById('model-status').className = 
+                        `status-indicator ${summary.models_trained ? 'status-success' : 'status-warning'}`;
+                }
+            } catch (error) {
+                console.error('Error checking status:', error);
+            }
+        }
+
+        // Process data
+        async function processData() {
+            try {
+                const response = await fetch('/api/process-data', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResults('Data Processing', data.message, data);
+                    checkSystemStatus();
+                } else {
+                    showResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showResults('Error', error.message, null, true);
+            }
+        }
+
+        // Train models
+        async function trainModels() {
+            try {
+                const response = await fetch('/api/train-models', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResults('Model Training', data.message, data.results);
+                    checkSystemStatus();
+                } else {
+                    showResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showResults('Error', error.message, null, true);
+            }
+        }
+
+        // Show prediction form
+        function showPredictionForm() {
+            document.getElementById('prediction-form').style.display = 'block';
+            document.getElementById('route-form').style.display = 'none';
+        }
+
+        // Show route form
+        function showRouteForm() {
+            document.getElementById('route-form').style.display = 'block';
+            document.getElementById('prediction-form').style.display = 'none';
+        }
+
+        // Handle prediction form submission
+        document.getElementById('traffic-prediction-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const origin = document.getElementById('origin-junction').value;
+            const destination = document.getElementById('destination-junction').value;
+            const date = document.getElementById('prediction-date').value;
+            const fromTime = document.getElementById('from-time').value;
+            const toTime = document.getElementById('to-time').value;
+            const laneType = document.getElementById('lane-type').value;
+            
+            try {
+                let data;
+                
+                // Check if lane type is selected for lane-specific prediction
+                if (laneType) {
+                    // Map the display lane type to backend expected format
+                    let backendLaneType = laneType;
+                    if (laneType === '(ML)') {
+                        backendLaneType = 'ML';
+                    } else if (laneType === '(SL) RHS') {
+                        backendLaneType = 'SL_RHS';
+                    } else if (laneType === '(SL) LHS') {
+                        backendLaneType = 'SL_LHS';
+                    }
+                    
+                    // For lane-specific predictions, we'll use the from-time for single prediction
+                    // and show a message about time range limitation
+                    const response = await fetch('/api/predict-lane-traffic', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            origin, destination, date, 
+                            time: fromTime, lane_type: backendLaneType
+                        })
+                    });
+                    data = await response.json();
+                    
+                    if (data.success) {
+                        const pred = data.prediction;
+                        showResults('Lane-Specific Traffic Prediction', 
+                            `${pred.lane_type} Lane: ${pred.traffic_volume} PCU (${pred.traffic_level}) at ${fromTime}`, data);
+                        
+                        // Show note about time range
+                        const resultsDiv = document.getElementById('results-content');
+                        resultsDiv.innerHTML += `
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> Lane-specific predictions are shown for ${fromTime}. 
+                                Time range analysis (${fromTime} - ${toTime}) is available for general traffic prediction.
+                            </div>`;
+                    } else {
+                        showResults('Error', data.error, null, true);
+                    }
+                } else {
+                    // Use time range prediction API for general traffic
+                    const response = await fetch('/api/predict-traffic-range', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            origin, destination, date, 
+                            start_time: fromTime, 
+                            end_time: toTime, 
+                            step_minutes: 60
+                        })
+                    });
+                    data = await response.json();
+                    
+                    if (data.success) {
+                        const rows = (data.slots || []).map(s => `<tr>
+                            <td>${s.time}</td>
+                            <td>${s.day_type}</td>
+                            <td>${s.traffic_volume}</td>
+                            <td><span class="badge bg-${s.color === 'green' ? 'success' : s.color === 'yellow' ? 'warning' : s.color === 'orange' ? 'warning' : 'danger'}">${s.traffic_level}</span></td>
+                        </tr>`).join('');
+                        
+                        const table = `
+                            <div class="mt-3">
+                                <h6><i class="fas fa-clock me-2"></i>Time Range Summary</h6>
+                                <div class="mb-2">Overall Level: <span class="badge bg-${data.summary.color === 'green' ? 'success' : data.summary.color === 'yellow' ? 'warning' : data.summary.color === 'orange' ? 'warning' : 'danger'}">${data.summary.overall_traffic_level}</span>
+                                &nbsp; Total PCU: ${data.summary.total_pcu} &nbsp; Average PCU: ${data.summary.average_pcu}</div>
+                                <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead><tr><th>Time</th><th>Day</th><th>PCU</th><th>Level</th></tr></thead>
+                                    <tbody>${rows}</tbody>
+                                </table></div>
+                            </div>`;
+                        
+                        showResults('Traffic Prediction (Range)', 
+                            `${data.summary.start_time} - ${data.summary.end_time} on ${data.summary.date}`, data);
+                        document.getElementById('results-content').innerHTML += table;
+                    } else {
+                        showResults('Error', data.error, null, true);
+                    }
+                }
+            } catch (error) {
+                showResults('Error', error.message, null, true);
+            }
+        });
+
+        // Handle route form submission
+        document.getElementById('route-optimization-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                origin: document.getElementById('route-origin').value,
+                destination: document.getElementById('route-destination').value,
+                traffic_level: document.getElementById('traffic-level').value,
+                preference: document.getElementById('route-preference').value
+            };
+            
+            try {
+                const isForecast = formData.preference === 'least_traffic' && document.getElementById('forecast-date').value && document.getElementById('forecast-time').value;
+                const response = await fetch(isForecast ? '/api/forecasted-routes' : '/api/optimal-routes', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(isForecast ? {
+                        origin: formData.origin,
+                        destination: formData.destination,
+                        preference: 'least_traffic',
+                        date: document.getElementById('forecast-date').value,
+                        time: document.getElementById('forecast-time').value
+                    } : formData)
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showOnMap(data.routes, formData);
+                } else {
+                    showResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showResults('Error', error.message, null, true);
+            }
+        });
+
+        // Map logic
+        let map, polylines = [], routeStore = [];
+        function initMap() {
+            if (map) return;
+            map = L.map('map').setView([12.9345, 77.6790], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+        }
+
+        function decodePolyline(encoded) {
+            // Lightweight polyline decoder (Google Encoded Polyline Algorithm)
+            let points = []
+            let index = 0, lat = 0, lng = 0;
+            while (index < encoded.length) {
+                let b, shift = 0, result = 0;
+                do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+                let dlat = ((result & 1) ? ~(result >> 1) : (result >> 1)); lat += dlat;
+                shift = 0; result = 0;
+                do { b = encoded.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+                let dlng = ((result & 1) ? ~(result >> 1) : (result >> 1)); lng += dlng;
+                points.push([lat / 1e5, lng / 1e5]);
+            }
+            return points;
+        }
+
+        function clearMap() {
+            polylines.forEach(p => map.removeLayer(p));
+            polylines = [];
+        }
+
+        function showOnMap(routes, formData) {
+            document.getElementById('map-section').style.display = 'block';
+            document.getElementById('directions-section').style.display = 'block';
+            document.getElementById('results-hint').classList.add('d-none');
+            document.getElementById('results-content').classList.add('d-none');
+
+            initMap();
+            clearMap();
+            routeStore = routes;
+
+            let bounds = [];
+            const legendParts = [];
+            routes.forEach(r => {
+                const color = r.color || '#2563eb';
+                const geom = r.geometry || r.polyline;
+                if (!geom) return;
+                const coords = typeof geom === 'string' ? decodePolyline(geom) : geom;
+                const poly = L.polyline(coords, { color, weight: 6, opacity: 0.7 }).addTo(map);
+                polylines.push(poly);
+                bounds = bounds.concat(coords);
+                legendParts.push(`<span style="display:inline-block;width:14px;height:6px;background:${color};margin-right:6px"></span>${r.preference_type}`);
+            });
+            if (bounds.length) {
+                map.fitBounds(bounds);
+                setTimeout(() => map.invalidateSize(), 50);
+            }
+            document.getElementById('route-legend').innerHTML = legendParts.join(' &nbsp; ');
+
+            // Select and emphasize preferred route (from localStorage or best match)
+            const stored = localStorage.getItem('selectedRouteType');
+            const initialType = stored || (routes[0] && routes[0].preference_type) || 'fastest';
+            selectRouteByType(initialType);
+        }
+
+        function selectRouteByType(type) {
+            localStorage.setItem('selectedRouteType', type);
+            // Emphasize selected
+            polylines.forEach((p, i) => {
+                const isSelected = (routeStore[i] && routeStore[i].preference_type === type);
+                p.setStyle({ weight: isSelected ? 8 : 5, opacity: isSelected ? 1.0 : 0.4 });
+            });
+            // Update metrics and directions
+            const r = routeStore.find(x => x.preference_type === type) || routeStore[0];
+            if (!r) return;
+            const metricsDiv = document.getElementById('metrics');
+            metricsDiv.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-3"><strong>Route:</strong> ${r.preference_type}</div>
+                    <div class="col-md-3"><strong>Distance:</strong> ${r.distance_km.toFixed(2)} km</div>
+                    <div class="col-md-3"><strong>Time:</strong> ${r.duration_min.toFixed(1)} min</div>
+                    <div class="col-md-3"><strong>Fuel:</strong> ${r.fuel_consumption_l.toFixed(2)} L (₹${r.fuel_cost_inr.toFixed(0)})</div>
+                </div>`;
+            const dirOl = document.getElementById('directions');
+            dirOl.innerHTML = '';
+            const steps = (r.steps && r.steps.length) ? r.steps : [];
+            steps.forEach(s => {
+                const instruction = (s.maneuver && s.maneuver.instruction) || 'Proceed';
+                const dist = (s.distance ? `${Math.round(s.distance)} m` : '');
+                const li = document.createElement('li');
+                li.textContent = dist ? `${instruction} (${dist})` : instruction;
+                dirOl.appendChild(li);
+            });
+            // Style predicted heavy segments if available
+            if (r.predicted_congestion && r.predicted_congestion.legs) {
+                // Reset styles first
+                polylines.forEach((p, i) => {
+                    const isSelected = (routeStore[i] && routeStore[i].preference_type === type);
+                    p.setStyle({ weight: isSelected ? 8 : 5, opacity: isSelected ? 1.0 : 0.4 });
+                });
+                // Draw overlays for heavy segments on the selected route
+                const geom = r.geometry || r.polyline;
+                const coords = typeof geom === 'string' ? decodePolyline(geom) : geom;
+                // Simple approach: if any leg is high/severe, add a red dashed polyline over entire route
+                const hasHeavy = r.predicted_congestion.legs.some(l => l.level === 'high' || l.level === 'severe');
+                if (hasHeavy) {
+                    const overlay = L.polyline(coords, { color: '#dc2626', weight: 5, opacity: 0.9, dashArray: '6,6' }).addTo(map);
+                    polylines.push(overlay);
+                }
+            }
+        }
+
+        // Show results (non-JSON UI)
+        function showResults(title, message, data, isError = false) {
+            const resultsDiv = document.getElementById('results-content');
+            resultsDiv.classList.remove('d-none');
+            document.getElementById('results-hint').classList.add('d-none');
+            const icon = isError ? 'exclamation-triangle' : 'check-circle';
+            
+            let content = `<div class="alert alert-${isError ? 'danger' : 'success'} mb-0">
+                <h6 class="mb-1"><i class="fas fa-${icon} me-2"></i>${title}</h6>
+                <div>${message}</div>`;
+            
+            // Add detailed vehicle composition if available
+            if (data && data.prediction && data.vehicle_composition) {
+                const pred = data.prediction;
+                const comp = data.vehicle_composition;
+                const total = data.total_vehicles;
+                
+                content += `<div class="mt-3">
+                    <h6><i class="fas fa-car me-2"></i>Traffic Prediction Details</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Traffic Summary</h6>
+                                    <p><strong>Volume:</strong> ${pred.traffic_volume} PCU</p>
+                                    <p><strong>Level:</strong> <span class="badge bg-${pred.color === 'green' ? 'success' : pred.color === 'yellow' ? 'warning' : pred.color === 'orange' ? 'warning' : 'danger'}">${pred.traffic_level}</span></p>
+                                    <p><strong>Route:</strong> ${pred.route}</p>
+                                    <p><strong>Date:</strong> ${pred.date} at ${pred.time}</p>
+                                    <p><strong>Day Type:</strong> <span class="badge bg-${pred.day_type === 'Weekend' ? 'info' : 'primary'}">${pred.day_type}</span></p>
+                                    <p><strong>Total Vehicles:</strong> ${total}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Vehicle Composition (${pred.day_type})</h6>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <p><strong>Cars/Vans/Jeeps:</strong> ${comp.cars_vans_jeeps.count} (${comp.cars_vans_jeeps.percentage}%)</p>
+                                            <p><strong>Two Wheelers:</strong> ${comp.two_wheelers.count} (${comp.two_wheelers.percentage}%)</p>
+                                            <p><strong>Auto Rickshaws:</strong> ${comp.auto_rickshaws.count} (${comp.auto_rickshaws.percentage}%)</p>
+                                            <p><strong>LCV:</strong> ${comp.lcv.count} (${comp.lcv.percentage}%)</p>
+                                        </div>
+                                        <div class="col-6">
+                                            <p><strong>Mini Bus:</strong> ${comp.mini_bus.count} (${comp.mini_bus.percentage}%)</p>
+                                            <p><strong>2 Axle:</strong> ${comp['2_axle'].count} (${comp['2_axle'].percentage}%)</p>
+                                            <p><strong>3 Axle:</strong> ${comp['3_axle'].count} (${comp['3_axle'].percentage}%)</p>
+                                            <p><strong>Others:</strong> ${comp.city_bus.count + comp.long_distance_bus.count + comp.institutional_bus.count + comp.multi_axle.count + comp.tractor.count} (${(comp.city_bus.percentage + comp.long_distance_bus.percentage + comp.institutional_bus.percentage + comp.multi_axle.percentage + comp.tractor.percentage).toFixed(1)}%)</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                </div>`;
+                
+                // Add data source information
+                if (data.data_source) {
+                    content += `<div class="mt-3">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-database me-2"></i>Data Source</h6>
+                            <p class="mb-1"><strong>${data.data_source}</strong></p>
+                            <ul class="mb-0">`;
+                    
+                    if (data.notes) {
+                        data.notes.forEach(note => {
+                            content += `<li>${note}</li>`;
+                        });
+                    }
+                    
+                    content += `</ul>
+                        </div>
+                    </div>`;
+                }
+            }
+            
+            content += `</div>`;
+            resultsDiv.innerHTML = content;
+        }
+
+        // Show lane analysis form
+        function showLaneAnalysis() {
+            document.getElementById('lane-analysis-section').style.display = 'block';
+            document.getElementById('prediction-form').style.display = 'none';
+            document.getElementById('route-form').style.display = 'none';
+            document.getElementById('lane-comparison-section').style.display = 'none';
+        }
+
+        // Handle lane analysis form submission
+        document.getElementById('lane-analysis-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                origin: document.getElementById('lane-origin').value,
+                destination: document.getElementById('lane-destination').value,
+                lane_type: document.getElementById('lane-type').value,
+                date: document.getElementById('lane-date').value,
+                time: document.getElementById('lane-time').value
+            };
+            
+            try {
+                const response = await fetch('/api/predict-lane-traffic', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showLaneResults('Lane Traffic Analysis', data.prediction, data);
+                } else {
+                    showLaneResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showLaneResults('Error', error.message, null, true);
+            }
+        });
+
+        // Compare all lanes for a route
+        async function compareAllLanes() {
+            const origin = document.getElementById('lane-origin').value;
+            const destination = document.getElementById('lane-destination').value;
+            const date = document.getElementById('lane-date').value;
+            const time = document.getElementById('lane-time').value;
+            
+            if (!origin || !destination || !date || !time) {
+                alert('Please fill in all fields before comparing lanes');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/compare-lanes', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        origin: origin,
+                        destination: destination,
+                        date: date,
+                        time: time,
+                        lane_types: ['ML', 'SL_LHS', 'SL_RHS']
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showLaneComparisonResults(data);
+                } else {
+                    showLaneResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showLaneResults('Error', error.message, null, true);
+            }
+        }
+
+        // Show lane analysis results
+        function showLaneResults(title, message, data, isError = false) {
+            const resultsDiv = document.getElementById('results-content');
+            resultsDiv.classList.remove('d-none');
+            document.getElementById('results-hint').classList.add('d-none');
+            
+            const icon = isError ? 'exclamation-triangle' : 'check-circle';
+            
+            let content = `<div class="alert alert-${isError ? 'danger' : 'success'} mb-0">
+                <h6 class="mb-1"><i class="fas fa-${icon} me-2"></i>${title}</h6>
+                <div>${message}</div>`;
+            
+            if (data && !isError) {
+                content += `<div class="mt-3">
+                    <h6><i class="fas fa-road me-2"></i>Lane-Specific Traffic Details</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Traffic Summary</h6>
+                                    <p><strong>Lane Type:</strong> ${data.lane_type}</p>
+                                    <p><strong>PCU:</strong> ${data.traffic_volume}</p>
+                                    <p><strong>Level:</strong> <span class="badge bg-${data.color === 'green' ? 'success' : data.color === 'yellow' ? 'warning' : data.color === 'orange' ? 'warning' : 'danger'}">${data.traffic_level}</span></p>
+                                    <p><strong>Route:</strong> ${data.route}</p>
+                                    <p><strong>Time:</strong> ${data.time} on ${data.day_type}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Data Source</h6>
+                                    <p><strong>${data.data_source}</strong></p>
+                                    <ul class="mb-0">`;
+                
+                if (data.notes) {
+                    data.notes.forEach(note => {
+                        content += `<li>${note}</li>`;
+                    });
+                }
+                
+                content += `</ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            
+            content += `</div>`;
+            resultsDiv.innerHTML = content;
+        }
+
+        // Show lane comparison results
+        function showLaneComparisonResults(data) {
+            document.getElementById('lane-comparison-section').style.display = 'block';
+            const comparisonDiv = document.getElementById('lane-comparison-content');
+            
+            let content = `<div class="alert alert-info">
+                <h6><i class="fas fa-balance-scale me-2"></i>Lane Comparison Results</h6>
+                <p><strong>Route:</strong> ${data.route}</p>
+                <p><strong>Time:</strong> ${data.time}</p>
+            </div>`;
+            
+            content += `<div class="row">`;
+            
+            // Show each lane's prediction
+            Object.entries(data.lane_predictions).forEach(([laneType, prediction]) => {
+                if (prediction) {
+                    const laneNames = {
+                        'ML': 'Middle Lane',
+                        'SL_LHS': 'Left Hand Side',
+                        'SL_RHS': 'Right Hand Side'
+                    };
+                    
+                    content += `<div class="col-md-3 mb-3">
+                        <div class="card ${laneType === data.comparison.best_lane.type ? 'border-success' : laneType === data.comparison.worst_lane.type ? 'border-danger' : ''}">
+                            <div class="card-header ${laneType === data.comparison.best_lane.type ? 'bg-success text-white' : laneType === data.comparison.worst_lane.type ? 'bg-danger text-white' : 'bg-light'}">
+                                <h6 class="mb-0">${laneNames[laneType]}</h6>
+                                ${laneType === data.comparison.best_lane.type ? '<small>Best Lane</small>' : laneType === data.comparison.worst_lane.type ? '<small>Worst Lane</small>' : ''}
+                            </div>
+                            <div class="card-body">
+                                <p><strong>PCU:</strong> ${prediction.traffic_volume}</p>
+                                <p><strong>Level:</strong> <span class="badge bg-${prediction.color === 'green' ? 'success' : prediction.color === 'yellow' ? 'warning' : prediction.color === 'orange' ? 'warning' : 'danger'}">${prediction.traffic_level}</span></p>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            });
+            
+            content += `</div>`;
+            
+            // Add comparison summary
+            content += `<div class="mt-3">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-chart-line me-2"></i>Comparison Summary</h6>
+                    <p><strong>Best Lane:</strong> ${data.comparison.best_lane.type} (${data.comparison.best_lane.traffic_volume} PCU)</p>
+                    <p><strong>Worst Lane:</strong> ${data.comparison.worst_lane.type} (${data.comparison.worst_lane.traffic_volume} PCU)</p>
+                    <p><strong>Traffic Difference:</strong> ${data.comparison.traffic_difference} PCU</p>
+                </div>
+            </div>`;
+            
+            comparisonDiv.innerHTML = content;
+        }
+
+        // Compare all lanes function for traffic prediction
+        async function compareAllLanesInPrediction() {
+            const origin = document.getElementById('origin-junction').value;
+            const destination = document.getElementById('destination-junction').value;
+            const date = document.getElementById('prediction-date').value;
+            const fromTime = document.getElementById('from-time').value;
+            const toTime = document.getElementById('to-time').value;
+            
+            if (!origin || !destination || !date || !fromTime || !toTime) {
+                alert('Please fill in all fields before comparing lanes');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/compare-lanes', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        origin: origin,
+                        destination: destination,
+                        date: date,
+                        time: fromTime, // Use from-time for lane comparison
+                        lane_types: ['ML', 'SL_LHS', 'SL_RHS']
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showLaneComparisonResults(data, fromTime, toTime);
+                } else {
+                    showResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showResults('Error', error.message, null, true);
+            }
+        }
+
+        // Show lane comparison results
+        function showLaneComparisonResults(data, fromTime, toTime) {
+            const resultsDiv = document.getElementById('results-content');
+            resultsDiv.classList.remove('d-none');
+            document.getElementById('results-hint').classList.add('d-none');
+            
+            let content = `<div class="alert alert-info">
+                <h6><i class="fas fa-balance-scale me-2"></i>Lane Comparison Results</h6>
+                <p><strong>Route:</strong> ${data.route}</p>
+                <p><strong>Time Range:</strong> ${fromTime} - ${toTime}</p>
+                <p><strong>Note:</strong> Lane comparison shown for ${data.time}. Time range analysis available for general traffic prediction.</p>
+            </div>`;
+            
+            content += `<div class="row">`;
+            
+            // Show each lane's prediction
+            Object.entries(data.lane_predictions).forEach(([laneType, prediction]) => {
+                if (prediction) {
+                    const laneNames = {
+                        'ML': 'Middle Lane',
+                        'SL_LHS': 'Left Hand Side',
+                        'SL_RHS': 'Right Hand Side'
+                    };
+                    
+                    content += `<div class="col-md-3 mb-3">
+                        <div class="card ${laneType === data.comparison.best_lane.type ? 'border-success' : laneType === data.comparison.worst_lane.type ? 'border-danger' : ''}">
+                            <div class="card-header ${laneType === data.comparison.best_lane.type ? 'bg-success text-white' : laneType === data.comparison.worst_lane.type ? 'bg-danger text-white' : 'bg-light'}">
+                                <h6 class="mb-0">${laneNames[laneType]}</h6>
+                                ${laneType === data.comparison.best_lane.type ? '<small>Best Lane</small>' : laneType === data.comparison.worst_lane.type ? '<small>Worst Lane</small>' : ''}
+                            </div>
+                            <div class="card-body">
+                                <p><strong>PCU:</strong> ${prediction.traffic_volume}</p>
+                                <p><strong>Level:</strong> <span class="badge bg-${prediction.color === 'green' ? 'success' : prediction.color === 'yellow' ? 'warning' : prediction.color === 'orange' ? 'warning' : 'danger'}">${prediction.traffic_level}</span></p>
+                                <p><strong>Vehicles:</strong> ${prediction.total_vehicles}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            });
+            
+            content += `</div>`;
+            
+            // Add comparison summary
+            content += `<div class="mt-3">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-chart-line me-2"></i>Comparison Summary</h6>
+                    <p><strong>Best Lane:</strong> ${data.comparison.best_lane.type} (${data.comparison.best_lane.traffic_volume} PCU)</p>
+                    <p><strong>Worst Lane:</strong> ${data.comparison.worst_lane.type} (${data.comparison.worst_lane.traffic_volume} PCU)</p>
+                    <p><strong>Traffic Difference:</strong> ${data.comparison.traffic_difference} PCU</p>
+                </div>
+            </div>`;
+            
+            resultsDiv.innerHTML = content;
+        }
+
+        // AQI Prediction Functions
+        async function predictTrafficWithAQI() {
+            const origin = document.getElementById('origin-junction').value;
+            const destination = document.getElementById('destination-junction').value;
+            const date = document.getElementById('prediction-date').value;
+            const fromTime = document.getElementById('from-time').value;
+            const toTime = document.getElementById('to-time').value;
+            const laneType = document.getElementById('lane-type').value;
+            
+            if (!origin || !destination || !date || !fromTime || !toTime) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                // Use time range prediction for AQI
+                const response = await fetch('/api/predict-aqi-range', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        origin: origin,
+                        destination: destination,
+                        date: date,
+                        start_time: fromTime,
+                        end_time: toTime,
+                        step_minutes: 60,
+                        lane_type: laneType
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAQIResults('Traffic + AQI Prediction', data);
+                } else {
+                    showResults('Error', data.error, null, true);
+                }
+            } catch (error) {
+                showResults('Error', error.message, null, true);
+            }
+        }
+
+        function showAQIResults(title, data) {
+            const resultsDiv = document.getElementById('results-content');
+            resultsDiv.classList.remove('d-none');
+            document.getElementById('results-hint').classList.add('d-none');
+            
+            let content = `<div class="alert alert-success mb-0">
+                <h6 class="mb-1"><i class="fas fa-leaf me-2"></i>${title}</h6>
+                <div><strong>Route:</strong> ${data.route}</div>
+                <div><strong>Date:</strong> ${data.date}</div>`;
+            
+            if (data.time_range) {
+                content += `<div><strong>Time Range:</strong> ${data.time_range}</div>`;
+            } else if (data.time) {
+                content += `<div><strong>Time:</strong> ${data.time}</div>`;
+            }
+            
+            if (data.lane_type) {
+                content += `<div><strong>Lane Type:</strong> ${data.lane_type}</div>`;
+            }
+            
+            content += `</div>`;
+            
+            // Add summary statistics
+            if (data.summary) {
+                const summary = data.summary;
+                content += `<div class="mt-3">
+                    <h6><i class="fas fa-chart-line me-2"></i>AQI Summary</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">Best Time</h6>
+                                    <p class="mb-1"><strong>${summary.best_time.time}</strong></p>
+                                    <span class="badge bg-success">AQI ${summary.best_time.aqi}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">Worst Time</h6>
+                                    <p class="mb-1"><strong>${summary.worst_time.time}</strong></p>
+                                    <span class="badge bg-danger">AQI ${summary.worst_time.aqi}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">Average AQI</h6>
+                                    <p class="mb-1"><strong>${summary.avg_aqi.toFixed(1)}</strong></p>
+                                    <span class="badge bg-info">Range: ${summary.min_aqi.toFixed(1)}-${summary.max_aqi.toFixed(1)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">Health Impact</h6>
+                                    <p class="mb-1"><strong>${summary.best_time.category}</strong></p>
+                                    <span class="badge bg-${summary.avg_aqi <= 50 ? 'success' : summary.avg_aqi <= 100 ? 'warning' : 'danger'}">Overall</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+            
+            // Add detailed time slots if available
+            if (data.time_slots && data.time_slots.length > 0) {
+                content += `<div class="mt-3">
+                    <h6><i class="fas fa-clock me-2"></i>Hourly AQI Breakdown</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>AQI</th>
+                                    <th>Category</th>
+                                    <th>Health Impact</th>
+                                    <th>Vehicle Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+                
+                data.time_slots.forEach(slot => {
+                    const badgeClass = slot.aqi <= 50 ? 'success' : slot.aqi <= 100 ? 'warning' : slot.aqi <= 150 ? 'danger' : 'dark';
+                    content += `<tr>
+                        <td>${slot.time}</td>
+                        <td><span class="badge bg-${badgeClass}">${slot.aqi}</span></td>
+                        <td>${slot.category}</td>
+                        <td>${slot.health_impact || 'Acceptable'}</td>
+                        <td>${slot.vehicle_impact.toFixed(2)}</td>
+                    </tr>`;
+                });
+                
+                content += `</tbody></table></div></div>`;
+            }
+            
+            resultsDiv.innerHTML = content;
+        }
+
+        // Set default date and time
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('prediction-date').value = today;
+            document.getElementById('from-time').value = '08:00';
+            document.getElementById('to-time').value = '11:00';
+        });
+    </script>
+</body>
+</html>
+    

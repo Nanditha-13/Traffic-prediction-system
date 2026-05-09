@@ -1,0 +1,62 @@
+# Core data processing and analysis - Windows compatible versions
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+
+# Alternative to scipy for Windows
+scipy>=1.11.0
+
+# Deep learning frameworks - Windows compatible
+tensorflow-cpu>=2.13.0
+# torch and torchvision removed - can be installed separately if needed
+
+# PDF processing
+PyPDF2>=3.0.0
+pdfplumber>=0.9.0
+
+# Web framework and API
+flask>=2.3.0
+requests>=2.31.0
+flask-cors>=4.0.0
+
+# Data visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.15.0
+
+# Geospatial and routing - Windows compatible
+geopy>=2.3.0
+# osmnx and networkx removed - can be installed separately if needed
+
+# Time series analysis - Windows compatible
+statsmodels>=0.14.0
+# prophet removed - can be installed separately if needed
+
+# Database
+# sqlite3 is built-in with Python
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.65.0
+joblib>=1.3.0
+
+# Development tools
+jupyter>=1.0.0
+ipykernel>=6.25.0
+
+# Enhanced functionality dependencies
+googlemaps>=4.10.0
+polyline>=2.0.0
+geocoder>=1.38.0
+
+# Advanced ML Libraries for Traffic Prediction
+xgboost>=1.7.0
+statsmodels>=0.14.0
+
+# Windows-specific alternatives
+# Use these if the above packages still have issues
+# pandas
+# numpy
+# scikit-learn
+# flask
+# requests

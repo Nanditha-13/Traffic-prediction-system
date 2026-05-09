@@ -1,0 +1,276 @@
+{
+  "bellandur_to_devarabisahalli": {
+    "total_records": 51,
+    "lanes": {
+      "ML_ML": {
+        "records": 26,
+        "avg_pcu": 80.88,
+        "max_pcu": 1010.0,
+        "peak_hour": 0,
+        "peak_pcu": 517.5
+      },
+      "SL_RHS": {
+        "records": 25,
+        "avg_pcu": 94.64,
+        "max_pcu": 1184.0,
+        "peak_hour": 0,
+        "peak_pcu": 607.0
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 607.0,
+    "max_pcu": 1184.0,
+    "avg_pcu": 67.53999999999999
+  },
+  "bellandur_to_marthahalli": {
+    "total_records": 78,
+    "lanes": {
+      "ML_ML": {
+        "records": 26,
+        "avg_pcu": 134.84,
+        "max_pcu": 1686.0,
+        "peak_hour": 0,
+        "peak_pcu": 873.5
+      },
+      "SL_LHS": {
+        "records": 26,
+        "avg_pcu": 124.0,
+        "max_pcu": 1549.0,
+        "peak_hour": 0,
+        "peak_pcu": 796.0
+      },
+      "SL_RHS": {
+        "records": 26,
+        "avg_pcu": 99.8,
+        "max_pcu": 1247.0,
+        "peak_hour": 0,
+        "peak_pcu": 646.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 873.5,
+    "max_pcu": 1686.0,
+    "avg_pcu": 97.755
+  },
+  "bellandur_to_shobha_iris": {
+    "total_records": 78,
+    "lanes": {
+      "ML_ML": {
+        "records": 26,
+        "avg_pcu": 12.52,
+        "max_pcu": 155.0,
+        "peak_hour": 0,
+        "peak_pcu": 77.5
+      },
+      "SL_LHS": {
+        "records": 26,
+        "avg_pcu": 101.32,
+        "max_pcu": 1267.0,
+        "peak_hour": 0,
+        "peak_pcu": 636.0
+      },
+      "SL_RHS": {
+        "records": 26,
+        "avg_pcu": 1190.0,
+        "max_pcu": 10325.0,
+        "peak_hour": 0,
+        "peak_pcu": 6928.0
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 6928.0,
+    "max_pcu": 10325.0,
+    "avg_pcu": 621.895
+  },
+  "marthahalli_to_bellandur": {
+    "total_records": 78,
+    "lanes": {
+      "ML_ML": {
+        "records": 26,
+        "avg_pcu": 584.36,
+        "max_pcu": 7304.0,
+        "peak_hour": 0,
+        "peak_pcu": 3665.0
+      },
+      "SL_LHS": {
+        "records": 26,
+        "avg_pcu": 51.2,
+        "max_pcu": 639.0,
+        "peak_hour": 0,
+        "peak_pcu": 321.0
+      },
+      "SL_RHS": {
+        "records": 26,
+        "avg_pcu": 121.88,
+        "max_pcu": 1523.0,
+        "peak_hour": 0,
+        "peak_pcu": 775.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 3665.0,
+    "max_pcu": 7304.0,
+    "avg_pcu": 146.785
+  },
+  "marthahalli_to_intel": {
+    "total_records": 52,
+    "lanes": {
+      "ML_ML": {
+        "records": 26,
+        "avg_pcu": 128.4,
+        "max_pcu": 1603.0,
+        "peak_hour": 0,
+        "peak_pcu": 822.0
+      },
+      "SL_LHS": {
+        "records": 26,
+        "avg_pcu": 150.8,
+        "max_pcu": 1885.0,
+        "peak_hour": 0,
+        "peak_pcu": 946.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 946.5,
+    "max_pcu": 1885.0,
+    "avg_pcu": 107.5
+  },
+  "marthahalli_to_shobha_iris": {
+    "total_records": 77,
+    "lanes": {
+      "ML_ML": {
+        "records": 26,
+        "avg_pcu": 115.32,
+        "max_pcu": 1441.0,
+        "peak_hour": 0,
+        "peak_pcu": 728.0
+      },
+      "SL_LHS": {
+        "records": 25,
+        "avg_pcu": 195.88,
+        "max_pcu": 2449.0,
+        "peak_hour": 0,
+        "peak_pcu": 1237.0
+      },
+      "SL_RHS": {
+        "records": 26,
+        "avg_pcu": 49.96,
+        "max_pcu": 625.0,
+        "peak_hour": 0,
+        "peak_pcu": 321.0
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 1237.0,
+    "max_pcu": 2449.0,
+    "avg_pcu": 88.365
+  },
+  "bellandur_to_intel": {
+    "total_records": 26,
+    "lanes": {
+      "SL_LHS": {
+        "records": 26,
+        "avg_pcu": 238.44,
+        "max_pcu": 2981.0,
+        "peak_hour": 0,
+        "peak_pcu": 1509.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 1509.5,
+    "max_pcu": 2981.0,
+    "avg_pcu": 119.22
+  },
+  "marthahalli_to_devarabisahalli": {
+    "total_records": 25,
+    "lanes": {
+      "SL_RHS": {
+        "records": 25,
+        "avg_pcu": 96.08,
+        "max_pcu": 1201.0,
+        "peak_hour": 0,
+        "peak_pcu": 604.0
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 604.0,
+    "max_pcu": 1201.0,
+    "avg_pcu": 48.04
+  },
+  "external_to_devarabisahalli": {
+    "total_records": 26,
+    "lanes": {
+      "SL_ML": {
+        "records": 26,
+        "avg_pcu": 243.28,
+        "max_pcu": 3039.0,
+        "peak_hour": 0,
+        "peak_pcu": 1535.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 1535.5,
+    "max_pcu": 3039.0,
+    "avg_pcu": 121.64
+  },
+  "devarabisahalli_to_external": {
+    "total_records": 26,
+    "lanes": {
+      "SL_ML": {
+        "records": 26,
+        "avg_pcu": 374.68,
+        "max_pcu": 4683.0,
+        "peak_hour": 0,
+        "peak_pcu": 2409.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 2409.5,
+    "max_pcu": 4683.0,
+    "avg_pcu": 187.34
+  },
+  "external_to_shobha_iris": {
+    "total_records": 26,
+    "lanes": {
+      "SL_ML": {
+        "records": 26,
+        "avg_pcu": 126.72,
+        "max_pcu": 1584.0,
+        "peak_hour": 0,
+        "peak_pcu": 798.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 798.5,
+    "max_pcu": 1584.0,
+    "avg_pcu": 63.36
+  },
+  "shobha_iris_to_external": {
+    "total_records": 26,
+    "lanes": {
+      "SL_ML": {
+        "records": 26,
+        "avg_pcu": 118.28,
+        "max_pcu": 1478.0,
+        "peak_hour": 0,
+        "peak_pcu": 744.5
+      }
+    },
+    "hourly_stats": {},
+    "peak_hour": 0,
+    "peak_pcu": 744.5,
+    "max_pcu": 1478.0,
+    "avg_pcu": 59.14
+  }
+}
