@@ -1,7 +1,38 @@
-venv/ 
-__pycache__/ 
-*.pyc 
-.ipynb_checkpoints/ 
-.vscode/ 
-*.log 
-.env 
+# Environments
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+anaconda_projects/
+
+# Config/Secrets
+.env
+
+# Logs and Outputs
+*.log
+*.pdf
+*.png
+!docs/images/*.png
+!docs/images/*.pdf
+
+# Jupyter Notebook drafts
+Untitled*.ipynb
+
+# Temporaries/Backups
+*_backup.py
+*_fixed.py
+medini
+{destination_key}')
+{origin_key}')
+
+# Test and Debug Scripts
+debug_prediction.py
+fix_all_issues.py
+fix_models.py
+quick_model_check.py
+verify_all_cells.py
+verify_cell.py
+test_fixes.py
+check_csv_data.py
+diagnose_models.py
