@@ -3174,6 +3174,6 @@ if __name__ == '__main__':
     # Run the app
     app.run(
         host=WEB_CONFIG['host'],
-        port=WEB_CONFIG['port'],
-        debug=WEB_CONFIG['debug']
+        port=int(os.environ.get('PORT', WEB_CONFIG['port'])),
+        debug=False if os.environ.get('RENDER') else WEB_CONFIG['debug']
     )

@@ -173,9 +173,9 @@ OPENROUTESERVICE_CONFIG = {
 # Web application configuration
 WEB_CONFIG = {
     "host": "0.0.0.0",
-    "port": 5000,
-    "debug": True,
-    "secret_key": "your-secret-key-here"
+    "port": int(os.environ.get("PORT", 5000)),
+    "debug": False if os.environ.get("RENDER") else True,
+    "secret_key": os.environ.get("SECRET_KEY", "your-secret-key-here")
 }
 
 # Optional classical/time-series forecasters

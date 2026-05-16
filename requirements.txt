@@ -60,3 +60,6 @@ statsmodels>=0.14.0
 # scikit-learn
 # flask
 # requests
+
+# Deployment
+gunicorn>=20.1.0
