@@ -1,5 +1,7 @@
 # Traffic Analysis and Prediction Platform
 
+🚀 **Live Deployment:** [https://traffic-prediction-system-amyf.onrender.com](https://traffic-prediction-system-amyf.onrender.com)
+
 A Python and Flask-based traffic analytics repository for corridor-level traffic intelligence. This project combines CSV/PDF data processing, machine learning forecasting, traffic and AQI-aware analysis, and a Flask web API for results delivery.
 
 ## Dashboard Preview
@@ -106,6 +108,11 @@ If you want to use the existing environment in this repository:
 
 ## Running the Application
 
+### Live Deployment
+The application is deployed on Render and can be accessed at:
+👉 **[https://traffic-prediction-system-amyf.onrender.com](https://traffic-prediction-system-amyf.onrender.com)**
+
+### Local Development
 ```powershell
 python app.py
 ```
